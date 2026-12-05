@@ -26,7 +26,7 @@ jobs:
     name: piles
     runs-on: ubuntu-latest
     permissions:
-      contents: write # for the pictures of diagrams, on multipile/assets
+      contents: read # the diagrams are Mermaid in the comment: nothing is committed
       pull-requests: write
       id-token: write
     steps:
@@ -44,7 +44,8 @@ jobs:
         uses: multipile/generate-pile-diff-action@v0
         with:
           pile-ref: ${{ vars.PILE_REF }}
-          diagrams: branch
+          diagrams: mermaid
+          pile-version: "0.2"
 
       # The token comes from `claude setup-token`. Without it, or with no
       # pile changed, or on a draft, there is no review.
