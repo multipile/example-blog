@@ -41,7 +41,7 @@ jobs:
       # diagrams it touches, and makes the prompt for the review. pile and
       # pile-review-comment stay on PATH for the agent.
       - id: piles
-        uses: multipile/generate-pile-diff-action@work/diagrams-as-mermaid
+        uses: multipile/generate-pile-diff-action@v0
         with:
           pile-ref: ${{ vars.PILE_REF }}
           diagrams: mermaid
