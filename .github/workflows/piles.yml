@@ -14,10 +14,10 @@ concurrency:
 permissions:
   contents: read
 
-# To try what is not released yet, set the repository variables PILE_REF (a
-# branch or tag of multipile/pile-cli, built from source) and PLUGIN_REF (a
-# branch or tag of multipile/multipile-agent-plugins). Unset, CI takes the
-# newest pile 0.1.x and the plugins' main.
+# pile is the release the action installs by default, as for any
+# user. To try plugins that are not released yet, set the repository
+# variable PLUGIN_REF (a branch or tag of
+# multipile/multipile-agent-plugins). Unset, CI takes the plugins' main.
 env:
   PLUGIN_REF: ${{ vars.PLUGIN_REF || 'main' }}
 
@@ -43,7 +43,6 @@ jobs:
       - id: piles
         uses: multipile/generate-pile-diff-action@v0
         with:
-          pile-ref: ${{ vars.PILE_REF }}
           diagrams: branch
 
       # The token comes from `claude setup-token`. Without it, or with no
