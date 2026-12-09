@@ -1,0 +1,5 @@
+version = "gitpile/1"
+
+[pile]
+sensitivity = "high"
+labels = ["tooling"]

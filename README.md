@@ -20,7 +20,7 @@ the service that signs authors in, and the database they keep their data in.
 | `@db` | `db/` | the schema and its migrations |
 | `@shared` | `packages/shared/` | the small types every part passes around |
 | `@ci` | `.github/` | what runs on every pull request |
-| `@piles` | `piles/` | the words the piles' links are written in |
+| `@piles` | `piles/` | the words the piles' links and values are written in |
 
 Run `pile list` to see every pile with its headline. Each pile says why it
 is one thing in its `.pile/intent.md`.
