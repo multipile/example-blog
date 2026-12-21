@@ -1,0 +1,66 @@
+# Throwaway: tries GitHub's pull request artifacts with the workflow's own
+# token, attaching pictures of a diagram, and embeds the uploaded pictures
+# in a comment. Not for merging.
+name: artifact-experiment
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      # Only to put pile on PATH.
+      - uses: multipile/generate-pile-diff-action@v0
+        with:
+          comment: false
+
+      - name: Draw the diagram
+        run: |
+          base=$(git merge-base "origin/$BASE" HEAD)
+          pile diagram render services --as png -o services.png --format json | jq -c '{ok,error}'
+          pile diagram render services --since "$base" --as gif -o services-edit.gif --format json | jq -c '{ok,error}'
+          ls -la services.png services-edit.gif
+        env:
+          BASE: ${{ github.base_ref }}
+
+      - name: Publish an artifact with the pictures
+        id: publish
+        run: |
+          gh extension install github/gh-pr-artifact
+          gh pr-artifact --help | head -5 || true
+          printf '# Diagrams (from Actions)\n\nThe services diagram, and how this pull request edits it.\n\n![services](./services.png)\n\n![services, edited](./services-edit.gif)\n' > body.md
+          gh pr-artifact publish "$PR" -R "$GITHUB_REPOSITORY" --name "Diagrams from Actions" \
+            --body-file body.md --attach services.png --attach services-edit.gif
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/artifacts" > artifacts.json
+          jq '.' artifacts.json
+          jq -r '.[] | select(.name == "Diagrams from Actions") | .body' artifacts.json > published.md
+          cat published.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+
+      - name: Embed the uploaded pictures in a comment
+        run: |
+          {
+            echo "From the artifact-experiment workflow, run $GITHUB_RUN_ID: the pictures it uploaded as attachments of the artifact, embedded here by their URLs."
+            echo
+            grep -o '!\[[^]]*\]([^)]*)' published.md
+          } > comment.md
+          cat comment.md
+          gh pr comment "$PR" -R "$GITHUB_REPOSITORY" --body-file comment.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
