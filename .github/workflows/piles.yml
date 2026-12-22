@@ -26,7 +26,7 @@ jobs:
     name: piles
     runs-on: ubuntu-latest
     permissions:
-      contents: write # for the pictures of diagrams, on multipile/assets
+      contents: write # to upload the pictures of diagrams
       pull-requests: write
       id-token: write
     steps:
@@ -43,7 +43,7 @@ jobs:
       - id: piles
         uses: multipile/generate-pile-diff-action@v0
         with:
-          diagrams: branch
+          diagrams: artifact
 
       # The token comes from `claude setup-token`. Without it, or with no
       # pile changed, or on a draft, there is no review.
