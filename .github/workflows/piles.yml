@@ -41,7 +41,7 @@ jobs:
       # diagrams it touches, and makes the prompt for the review. pile and
       # pile-review-comment stay on PATH for the agent.
       - id: piles
-        uses: multipile/generate-pile-diff-action@work/diagram-pictures-as-pr-artifacts
+        uses: multipile/generate-pile-diff-action@v0
         with:
           diagrams: artifact
 
